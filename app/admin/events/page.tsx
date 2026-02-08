@@ -5,6 +5,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { supabase } from '@/lib/supabase';
 import type { Event, EventType, EventStatus } from '@/lib/types';
+import StatusBadge from '@/components/StatusBadge';
+import EventTypeBadge from '@/components/EventTypeBadge';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function AdminEventsPage() {
   const [events, setEvents] = useState<Event[]>([]);
@@ -62,40 +65,6 @@ export default function AdminEventsPage() {
       alert('이벤트 삭제에 실패했습니다.');
     }
   }
-
-  const getStatusBadge = (status: EventStatus) => {
-    const styles = {
-      draft: 'bg-gray-100 text-gray-800',
-      published: 'bg-green-100 text-green-800',
-      archived: 'bg-red-100 text-red-800',
-    };
-    const labels = {
-      draft: '초안',
-      published: '공개',
-      archived: '보관',
-    };
-    return (
-      <span className={`px-2 py-1 text-xs font-medium rounded-full ${styles[status]}`}>
-        {labels[status]}
-      </span>
-    );
-  };
-
-  const getTypeBadge = (type: EventType) => {
-    const labels = {
-      exhibition: '전시',
-      classic_concert: '클래식',
-      opera: '오페라',
-      musical: '뮤지컬',
-      theater: '연극',
-      other: '기타',
-    };
-    return (
-      <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
-        {labels[type]}
-      </span>
-    );
-  };
 
   return (
     <div className="space-y-6">
@@ -168,10 +137,7 @@ export default function AdminEventsPage() {
 
       {/* Events List */}
       {loading ? (
-        <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-gray-300 border-t-blue-600"></div>
-          <p className="mt-2 text-gray-600">로딩 중...</p>
-        </div>
+        <LoadingSpinner size="sm" message="로딩 중..." />
       ) : events.length === 0 ? (
         <div className="text-center py-12 bg-white rounded-lg shadow">
           <p className="text-gray-600">이벤트가 없습니다.</p>
@@ -229,13 +195,13 @@ export default function AdminEventsPage() {
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    {getTypeBadge(event.event_type)}
+                    <EventTypeBadge type={event.event_type} />
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {event.start_date} ~ {event.end_date}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    {getStatusBadge(event.status)}
+                    <StatusBadge status={event.status} />
                     {event.featured_flag && (
                       <span className="ml-2 text-yellow-500">★</span>
                     )}

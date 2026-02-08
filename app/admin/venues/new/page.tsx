@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import ImageUploader from '@/components/ImageUploader';
 
 export default function NewVenuePage() {
   const router = useRouter();
@@ -236,21 +237,12 @@ export default function NewVenuePage() {
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              대표 이미지
-            </label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageUpload}
-              disabled={uploading}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
-            />
-            {formData.image_url && (
-              <img src={formData.image_url} alt="Preview" className="mt-2 h-32 object-cover rounded" />
-            )}
-          </div>
+          <ImageUploader
+            label="대표 이미지"
+            currentUrl={formData.image_url}
+            onUpload={handleImageUpload}
+            disabled={uploading}
+          />
         </div>
 
         {/* Submit */}

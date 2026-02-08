@@ -3,7 +3,12 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import type { EventType, EventStatus, Venue, Event } from '@/lib/types';
+import type { EventType, EventStatus, Venue } from '@/lib/types';
+import LoadingSpinner from '@/components/LoadingSpinner';
+import FormSection from '@/components/FormSection';
+import ImageUploader from '@/components/ImageUploader';
+import GalleryUploader from '@/components/GalleryUploader';
+import TagInput from '@/components/TagInput';
 
 export default function EditEventPage() {
   const router = useRouter();
@@ -38,8 +43,6 @@ export default function EditEventPage() {
     end_date: '',
   });
 
-  const [tagInput, setTagInput] = useState('');
-  const [moodTagInput, setMoodTagInput] = useState('');
 
   useEffect(() => {
     fetchVenues();
@@ -107,13 +110,10 @@ export default function EditEventPage() {
   }
 
   function addTag(tag: string, field: 'tags' | 'mood_tags') {
-    if (!tag.trim()) return;
     setFormData(prev => ({
       ...prev,
-      [field]: [...prev[field], tag.trim()],
+      [field]: [...prev[field], tag],
     }));
-    if (field === 'tags') setTagInput('');
-    else setMoodTagInput('');
   }
 
   function removeTag(index: number, field: 'tags' | 'mood_tags') {
@@ -250,11 +250,7 @@ export default function EditEventPage() {
   }
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-300 border-t-blue-600"></div>
-      </div>
-    );
+    return <LoadingSpinner fullScreen />;
   }
 
   return (
@@ -372,138 +368,49 @@ export default function EditEventPage() {
         </div>
 
         {/* Tags */}
-        <div className="bg-white p-6 rounded-lg shadow space-y-4">
-          <h2 className="text-xl font-semibold text-gray-900">태그</h2>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              무드 태그
-            </label>
-            <div className="flex gap-2 mb-2">
-              <input
-                type="text"
-                value={moodTagInput}
-                onChange={(e) => setMoodTagInput(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addTag(moodTagInput, 'mood_tags'))}
-                placeholder="예: romantic, calm, energetic"
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <button
-                type="button"
-                onClick={() => addTag(moodTagInput, 'mood_tags')}
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-              >
-                추가
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {formData.mood_tags.map((tag, i) => (
-                <span key={i} className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm flex items-center gap-2">
-                  {tag}
-                  <button type="button" onClick={() => removeTag(i, 'mood_tags')} className="text-purple-600 hover:text-purple-900">×</button>
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              일반 태그
-            </label>
-            <div className="flex gap-2 mb-2">
-              <input
-                type="text"
-                value={tagInput}
-                onChange={(e) => setTagInput(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addTag(tagInput, 'tags'))}
-                placeholder="예: family-friendly, date-spot"
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <button
-                type="button"
-                onClick={() => addTag(tagInput, 'tags')}
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-              >
-                추가
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {formData.tags.map((tag, i) => (
-                <span key={i} className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm flex items-center gap-2">
-                  {tag}
-                  <button type="button" onClick={() => removeTag(i, 'tags')} className="text-blue-600 hover:text-blue-900">×</button>
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
+        <FormSection title="태그">
+          <TagInput
+            label="무드 태그"
+            tags={formData.mood_tags}
+            onAdd={(tag) => addTag(tag, 'mood_tags')}
+            onRemove={(i) => removeTag(i, 'mood_tags')}
+            placeholder="예: romantic, calm, energetic"
+            colorScheme="purple"
+          />
+          <TagInput
+            label="일반 태그"
+            tags={formData.tags}
+            onAdd={(tag) => addTag(tag, 'tags')}
+            onRemove={(i) => removeTag(i, 'tags')}
+            placeholder="예: family-friendly, date-spot"
+            colorScheme="blue"
+          />
+        </FormSection>
 
         {/* Images */}
-        <div className="bg-white p-6 rounded-lg shadow space-y-4">
-          <h2 className="text-xl font-semibold text-gray-900">이미지</h2>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              메인 이미지
-            </label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => handleImageUpload(e, 'image_url')}
-              disabled={uploading}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-            {formData.image_url && (
-              <img src={formData.image_url} alt="Preview" className="mt-2 h-32 object-cover rounded" />
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              썸네일
-            </label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => handleImageUpload(e, 'thumbnail_url')}
-              disabled={uploading}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-            {formData.thumbnail_url && (
-              <img src={formData.thumbnail_url} alt="Thumbnail" className="mt-2 h-20 object-cover rounded" />
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              갤러리 이미지 (여러 장 선택 가능)
-            </label>
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handleGalleryUpload}
-              disabled={uploading}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-            {formData.gallery_urls.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-2">
-                {formData.gallery_urls.map((url, i) => (
-                  <div key={i} className="relative">
-                    <img src={url} alt={`Gallery ${i + 1}`} className="h-20 w-20 object-cover rounded" />
-                    <button
-                      type="button"
-                      onClick={() => removeGalleryImage(i)}
-                      className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full text-xs hover:bg-red-600"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+        <FormSection title="이미지">
+          <ImageUploader
+            label="메인 이미지"
+            currentUrl={formData.image_url}
+            onUpload={(e) => handleImageUpload(e, 'image_url')}
+            disabled={uploading}
+          />
+          <ImageUploader
+            label="썸네일"
+            currentUrl={formData.thumbnail_url}
+            onUpload={(e) => handleImageUpload(e, 'thumbnail_url')}
+            disabled={uploading}
+            previewHeight="h-20"
+            previewAlt="Thumbnail"
+          />
+          <GalleryUploader
+            label="갤러리 이미지 (여러 장 선택 가능)"
+            urls={formData.gallery_urls}
+            onUpload={handleGalleryUpload}
+            onRemove={removeGalleryImage}
+            disabled={uploading}
+          />
+        </FormSection>
 
         {/* Pricing */}
         <div className="bg-white p-6 rounded-lg shadow space-y-4">

@@ -1,5 +1,7 @@
 # ARTONE
 
+![CI](https://github.com/jongcircle/artone/actions/workflows/ci.yml/badge.svg)
+
 전시와 클래식 공연을 큐레이션하고 추천하는 플랫폼
 
 ## Tech Stack
@@ -190,6 +192,45 @@ phone       TEXT    전화번호
 - **10개 장소**: 국립중앙박물관, 예술의전당, 롯데콘서트홀 등
 - **15개 전시**: 고려 왕실의 보물, 백남준 회고전 등
 - **15개 공연**: 베토벤 교향곡 전곡, 쇼팽 녹턴 전야 등
+
+---
+
+## 개발 가이드
+
+### 테스트 실행
+
+```bash
+# 단위 테스트
+npm test
+
+# E2E 테스트
+npm run test:e2e
+```
+
+### 코드 품질 검사
+
+```bash
+# 린트
+npm run lint
+
+# 타입 체크
+npx tsc --noEmit
+```
+
+---
+
+## Git 워크플로
+
+| 브랜치 | 용도 |
+|--------|------|
+| `main` | 프로덕션 배포 브랜치 |
+| `develop` | 개발 통합 브랜치 |
+| `feat/*` | 기능 개발 브랜치 |
+
+1. `develop`에서 `feat/*` 브랜치를 생성합니다.
+2. 작업 완료 후 `develop`으로 PR을 생성합니다.
+3. CI 체크(lint, typecheck, build, test)가 통과해야 머지할 수 있습니다.
+4. 릴리스 시 `develop`에서 `main`으로 PR을 생성합니다.
 
 ---
 

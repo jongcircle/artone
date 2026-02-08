@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import type { Venue } from '@/lib/types';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function AdminVenuesPage() {
   const [venues, setVenues] = useState<Venue[]>([]);
@@ -82,10 +83,7 @@ export default function AdminVenuesPage() {
 
       {/* Venues List */}
       {loading ? (
-        <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-gray-300 border-t-purple-600"></div>
-          <p className="mt-2 text-gray-600">로딩 중...</p>
-        </div>
+        <LoadingSpinner size="sm" color="border-t-purple-600" message="로딩 중..." />
       ) : venues.length === 0 ? (
         <div className="text-center py-12 bg-white rounded-lg shadow">
           <p className="text-gray-600">등록된 장소가 없습니다.</p>

@@ -5,7 +5,9 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { supabase } from '@/lib/supabase';
-import type { Event, EventType } from '@/lib/types';
+import type { Event } from '@/lib/types';
+import { getEventTypeLabel } from '@/components/EventTypeBadge';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function EventDetailPage() {
   const params = useParams();
@@ -43,24 +45,8 @@ export default function EventDetailPage() {
     return `${event.price_min?.toLocaleString()}원 ~ ${event.price_max?.toLocaleString()}원`;
   };
 
-  const getTypeLabel = (type: EventType) => {
-    const labels: Record<EventType, string> = {
-      exhibition: '전시',
-      classic_concert: '클래식 공연',
-      opera: '오페라',
-      musical: '뮤지컬',
-      theater: '연극',
-      other: '기타',
-    };
-    return labels[type];
-  };
-
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-300 border-t-blue-600"></div>
-      </div>
-    );
+    return <LoadingSpinner fullScreen />;
   }
 
   if (!event) {
@@ -126,7 +112,7 @@ export default function EventDetailPage() {
           <div className="flex items-start justify-between mb-4">
             <div>
               <span className="inline-block px-3 py-1 bg-blue-100 text-blue-800 text-sm font-medium rounded mb-2">
-                {getTypeLabel(event.event_type)}
+                {getEventTypeLabel(event.event_type)}
               </span>
               {event.category && (
                 <span className="inline-block ml-2 px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded">

@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import LoadingSpinner from '@/components/LoadingSpinner';
+import StatusBadge from '@/components/StatusBadge';
+import type { EventStatus } from '@/lib/types';
 
 interface Stats {
   totalEvents: number;
@@ -23,7 +26,7 @@ export default function AdminDashboard() {
     concerts: 0,
   });
   const [loading, setLoading] = useState(true);
-  const [recentEvents, setRecentEvents] = useState<any[]>([]);
+  const [recentEvents, setRecentEvents] = useState<{ id: string; title: string; event_type: string; status: string; created_at: string }[]>([]);
 
   useEffect(() => {
     fetchStats();
@@ -101,11 +104,7 @@ export default function AdminDashboard() {
   ];
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-300 border-t-blue-600"></div>
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   return (
@@ -186,17 +185,7 @@ export default function AdminDashboard() {
                     {event.event_type === 'exhibition' ? '전시' : '클래식 공연'}
                   </p>
                 </div>
-                <span
-                  className={`px-2 py-1 text-xs rounded-full ${
-                    event.status === 'published'
-                      ? 'bg-green-100 text-green-800'
-                      : event.status === 'draft'
-                      ? 'bg-gray-100 text-gray-800'
-                      : 'bg-red-100 text-red-800'
-                  }`}
-                >
-                  {event.status === 'published' ? '공개' : event.status === 'draft' ? '초안' : '보관'}
-                </span>
+                <StatusBadge status={event.status as EventStatus} />
               </Link>
             ))}
           </div>
